@@ -24,7 +24,7 @@ including reverts and renewals. The maximum validity period is 366 days.
 | successor | Numeric App Store product ID for a separate successor, only after a missing Mac listing |
 | noSource | Empty string for components managed with another app |
 
-The initial feed mappings cover ChatGPT, Ghostty and the standalone Tailscale build.
+The initial feed mappings cover Codex, Ghostty and the standalone Tailscale build.
 The additional rules use [VOICEVOX releases](https://github.com/VOICEVOX/voicevox/releases)
 and [Apple's transition guidance](https://support.apple.com/en-us/126151) for
 [Keynote](https://apps.apple.com/app/id361285480),
@@ -46,7 +46,9 @@ the pin in the client when auditing a checkout.
 3. Run `make test`, inspect both files and publish them together on `main`.
    Clients check the fixed raw GitHub URL during normal update checks.
 4. Review and renew before expiry, even if the rules remain unchanged. Weekly
-   CI fails within 30 days of expiry. CI cannot publish or renew a signature.
+   CI fails within 30 days of expiry. Keep a separate renewal reminder.
+   [GitHub can disable scheduled workflows after 60 days of inactivity](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows).
+   CI cannot publish or renew a signature.
 
 `make init` is only for a new independent publisher without an existing key.
 It generates a local key once and exports only its public key. A lost or

@@ -44,9 +44,12 @@ struct Failure: Error { let message: String }
 }
 
 func validate(_ data: Data, live: Bool) throws -> Int {
+    // Reject JSON booleans that NSNumber would bridge to integers.
+    struct Header: Decodable { let schema, serial: Int }
+    let header = try? JSONDecoder().decode(Header.self, from: data)
     let obj = try JSONSerialization.jsonObject(with: data)
     guard let root = obj as? [String: Any], Set(root.keys) == ["schema", "serial", "issued", "expires", "rules"],
-          root["schema"] as? Int == 1, let serial = root["serial"] as? Int, (1...Int(Int32.max)).contains(serial),
+          header?.schema == 1, let serial = header?.serial, (1...Int(Int32.max)).contains(serial),
           let start = ISO8601DateFormatter().date(from: root["issued"] as? String ?? ""),
           let end = ISO8601DateFormatter().date(from: root["expires"] as? String ?? ""),
           end > start, end.timeIntervalSince(start) <= 366 * 86400,
