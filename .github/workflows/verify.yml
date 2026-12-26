@@ -12,11 +12,18 @@ permissions:
 
 jobs:
   verify:
-    runs-on: macos-15
-    timeout-minutes: 12
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Verify signature, schema, expiry and tamper rejection
+          fetch-depth: 2
+      - name: Check schema, reviewed bindings and failure cases
         run: make test
+      - name: Check the serial against the first parent
+        run: |
+          git show HEAD^:catalog.json > "$RUNNER_TEMP/previous.json"
+          python3 -B verify.py --previous "$RUNNER_TEMP/previous.json"
+      - name: Check publisher pages, feeds, releases and App Store identities
+        run: make check-sources

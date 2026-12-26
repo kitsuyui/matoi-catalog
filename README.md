@@ -1,56 +1,48 @@
 # Matoi catalog
 
-Small, signed update-source rules for [Matoi](https://github.com/kitsuyui/matoi).
-The catalog contains public identifiers and source selectors. It contains no
-machine inventory, version telemetry, installers or executable rules.
+A small, public list of exceptions for [Matoi](https://github.com/kitsuyui/matoi).
+[The JSON file](catalog.json) maps bundle IDs to update sources or separate
+successor products. Version numbers come directly from the sources at check time.
+It contains no installed app inventory, download commands or executable rules.
 
-## Data
+## What the evidence establishes
 
-Edit `catalog.json`. The published file is `catalog.signed`. Its first line
-is the base64 Ed25519 signature followed by one LF, then the exact JSON bytes.
-The signed message is UTF-8 `matoi-catalog-v1` followed by one LF and those
-JSON bytes. Matoi pins the public key in its own source. Reading a key from
-the same server as the payload would not authenticate the publisher.
+The `evidence` field points to a publisher page that a reviewer can inspect.
+[The verifier](verify.py) also queries the corresponding public metadata.
+It does not download any packages.
 
-The version 1 schema supports up to 512 unique bundle IDs and a 128 KiB
-signed file. Times are UTC. Each change requires a larger positive serial,
-including reverts and renewals. The maximum validity period is 366 days.
-
-| Kind | Value and scope |
+| App | Evidence and checks |
 | --- | --- |
-| sparkle | HTTPS appcast URL on a client-approved host |
-| cask | Homebrew Cask token, subject to the current index and platform checks |
-| github | Public owner/repository with numeric stable tags and Mac disk images marked for the current CPU |
-| successor | Numeric App Store product ID for a separate successor, only after a missing Mac listing |
-| noSource | Empty string for components managed with another app |
+| Codex | The [desktop download](https://learn.chatgpt.com/docs/app) links to Codex.dmg in the same OpenAI directory as the [Codex feed](https://persistent.oaistatic.com/codex-app-prod/appcast.xml). The feed must identify Codex and have a versioned archive in that directory. |
+| Ghostty | A Mac image on the [download page](https://ghostty.org/download) must appear in the [Ghostty feed](https://release.files.ghostty.org/appcast.xml). |
+| Tailscale | A standalone Mac archive on the [stable package page](https://pkgs.tailscale.com/stable/) must appear in its [feed](https://pkgs.tailscale.com/stable/appcast.xml). This rule excludes the Store build. |
+| VOICEVOX | The [project site](https://voicevox.hiroshiba.jp/) must link to [VOICEVOX/voicevox](https://github.com/VOICEVOX/voicevox). Its latest stable release must carry Mac disk images for ARM and Intel. |
+| Keynote | [Apple's migration guidance](https://support.apple.com/en-us/126151) and [product 361285480](https://apps.apple.com/app/id361285480) identify the separate successor com.apple.Keynote. |
+| Numbers | [Apple's migration guidance](https://support.apple.com/en-us/126151) and [product 361304891](https://apps.apple.com/app/id361304891) identify the separate successor com.apple.Numbers. |
+| Pages | [Apple's migration guidance](https://support.apple.com/en-us/126151) and [product 361309726](https://apps.apple.com/app/id361309726) identify the separate successor com.apple.Pages. |
 
-The initial feed mappings cover Codex, Ghostty and the standalone Tailscale build.
-The additional rules use [VOICEVOX releases](https://github.com/VOICEVOX/voicevox/releases)
-and [Apple's transition guidance](https://support.apple.com/en-us/126151) for
-[Keynote](https://apps.apple.com/app/id361285480),
-[Numbers](https://apps.apple.com/app/id361304891) and
-[Pages](https://apps.apple.com/app/id361309726).
-Do not mix store and standalone channels.
+For Apple products, the lookup must match the exact product ID, Apple developer
+ID and new bundle ID. A successor is only a link for an unlisted older app.
+The legacy bundle IDs and choice of channel require human review. Publisher
+pages can change or become unavailable. Successful checks cannot establish
+binary safety, authenticate a maintainer or prove what a particular Mac runs.
 
-## Verify and publish
+## Review a change
 
-Use macOS with Swift 6. Anyone can run `make test`. Verification uses
-`public-key.txt` and does not access the signing key. Compare the key with
-the pin in the client when auditing a checkout.
+Use Python 3.9+ with the standard library. Run `make test` offline, followed by
+`make check-sources` for live verification. CI runs both on pull requests,
+pushes to main, manual runs and Mondays. A failed live check needs investigation.
+CI cannot change the catalog and a push to main is visible before checks finish.
 
-1. Review the rules against official sources. Increment `serial`, set
-   `issued` to the current UTC time and set an explicit `expires` date.
-2. On the signing Mac, review the tool and the diff before running
-   `make sign`. The signing tool uses a dedicated device-local Keychain item.
-   Rebuilding the tool may cause macOS to request Keychain access again.
-3. Run `make test`, inspect both files and publish them together on `main`.
-   Clients check the fixed raw GitHub URL during normal update checks.
-4. Review and renew before expiry, even if the rules remain unchanged. Weekly
-   CI fails within 30 days of expiry. Keep a separate renewal reminder.
-   [GitHub can disable scheduled workflows after 60 days of inactivity](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/disable-and-enable-workflows).
-   CI cannot publish or renew a signature.
-
-`make init` is only for a new independent publisher without an existing key.
-It generates a local key once and exports only its public key. A lost or
-compromised key requires shipping a reviewed new client pin and baseline.
-Do not trust a key replacement supplied by a catalog update.
+1. Check the bundle ID and distribution channel against the installed product.
+   Record the exact HTTPS source page in `evidence` and explain the link here.
+2. Edit `catalog.json` (schema 2, at most 128 KiB and 512 rules). Increment
+   the positive integer `serial` on every change, including reversions.
+   Only `sparkle`, `github` and `successor` are accepted.
+3. Review the independent bindings and endpoints in `verify.py` and the
+   corresponding negative tests. A change to the JSON alone cannot authorize
+   new CI requests. Requests have a size limit, timeout and no redirects.
+4. Review the diff and CI results before merging. The client fetches plain
+   JSON over HTTPS. It keeps a bundled baseline, checks routing changes locally
+   and never fetches evidence pages. No signing ceremony or timed renewal is
+   required. Versions of Matoi before 0.4 need an updated client for this format.
