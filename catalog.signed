@@ -1,0 +1,16 @@
+ElSpAtVp+jR01DdT9s4YhWK/TANHPGMrkhHk8xJY6TFAa4eKiUXm4nChXqwWkIh1HSnQRcccjnwDvfBtPb3RCA==
+{
+  "schema": 1,
+  "serial": 2,
+  "issued": "2026-12-26T07:44:00Z",
+  "expires": "2027-06-24T00:00:00Z",
+  "rules": [
+    { "id": "com.openai.codex", "kind": "sparkle", "value": "https://persistent.oaistatic.com/codex-app-prod/appcast.xml" },
+    { "id": "com.mitchellh.ghostty", "kind": "sparkle", "value": "https://release.files.ghostty.org/appcast.xml" },
+    { "id": "io.tailscale.ipn.macsys", "kind": "sparkle", "value": "https://pkgs.tailscale.com/stable/appcast.xml" },
+    { "id": "jp.hiroshiba.voicevox", "kind": "github", "value": "VOICEVOX/voicevox" },
+    { "id": "com.apple.iWork.Keynote", "kind": "successor", "value": "361285480" },
+    { "id": "com.apple.iWork.Numbers", "kind": "successor", "value": "361304891" },
+    { "id": "com.apple.iWork.Pages", "kind": "successor", "value": "361309726" }
+  ]
+}
